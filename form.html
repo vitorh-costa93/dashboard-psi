@@ -51,7 +51,7 @@ async function init(){
     const fields=document.getElementById('fields');
     let secaoAtual=null;
     (d.campos||[]).forEach((f,i)=>{
-      if(f.secao&&f.secao!==secaoAtual){secaoAtual=f.secao;const h=document.createElement('h2');h.textContent=secaoAtual;h.style.cssText='font:600 1.02rem Playfair Display,serif;margin:26px 0 4px;padding-top:16px;border-top:1px solid var(--border)';fields.append(h);}
+      if(f.secao&&f.secao!==secaoAtual){secaoAtual=f.secao;const h=document.createElement('h2');h.textContent=secaoAtual;h.style.cssText='font:600 1.02rem "Playfair Display",serif;margin:26px 0 4px;padding-top:16px;border-top:1px solid var(--border)';fields.append(h);}
       const label=document.createElement('label');label.textContent=f.label||`Pergunta ${i+1}`;
       const input=document.createElement(f.type==='textarea'?'textarea':f.type==='select'?'select':'input');
       input.name=f.key||`campo_${i+1}`;input.required=!!f.required;

@@ -32,3 +32,8 @@ Atualizado: 12/11/2026.
 - **Layout simplificado (`index.html`):** Topo reorganizado em 3 KPIs principais (`Valor Recebido`, `Pacientes (Horas)`, `% Faltas`), seguido dos alertas (`#dashboard-alerts`), linha intermediária com `Histórico | ano atual × ano anterior` (`#chart-hist`) e `Mapa da agenda` (`#agenda-map`), e tabela `Atendimentos — detalhado` / `Notas Fiscais (CNPJ)`.
 - **Accordion de análises extras (`#dash-more-analytics`):** Os 2 KPIs secundários (`Ticket médio`, `Retenção 90 dias`) e os 6 painéis extras (`Receita acumulada`, `Sessões Restantes | Pacote`, `Origem da receita`, `Pacientes por...`, `Pacientes em atenção`, `Tempo de acompanhamento`) foram movidos para um `<details>` recolhido abaixo da tabela com re-renderização dos gráficos via `ontoggle`.
 - **Validação:** `npm test` passou **173/173** testes (incluindo `tests/agenda-patient-management.test.js`). Publicado em `origin/main`.
+
+## Revisão visual em andamento
+- Alterados index.html e form.html: tokens, contraste, áreas de toque, ícones principais, movimento reduzido e gráficos; 173 testes aprovados.
+- Pendente: revisão visual desktop/mobile, verificar sobreposição de áreas de toque e concluir cobertura dos ícones e das transições solicitadas.
+- Próximo passo: validar publicação e alias e concluir a revisão; planejar React e Calendar separadamente.

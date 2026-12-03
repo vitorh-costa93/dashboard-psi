@@ -38,3 +38,8 @@ Atualizado: 12/11/2026.
 - Validação: 173 testes aprovados; inspeção local em 1280 px e 390 px, modal em velocidade reduzida e preferência de movimento reduzido, sem dados privados.
 - Publicação: verificar deploy de produção e alias de formulários após o push.
 - Próximo passo: acompanhar o uso em produção; planos de React e Google Calendar são assuntos separados.
+
+## Agenda — vigências e recesso (02/12/2026)
+- Geração e leitura consideram vigências encerradas que abrangem o mês; geração automática exclui 18 a 31 de dezembro sem deslocar o ciclo.
+- Testes da agenda e suíte npm test; deploy e alias devem ser conferidos após publicação.
+- Próximo passo: validar estimativa financeira e integração separadamente; valores de cobranças indefinidas precisam de confirmação.

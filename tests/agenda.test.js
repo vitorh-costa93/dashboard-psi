@@ -38,3 +38,17 @@ test('marcarSessoesPagas cobre sessão anterior com pagamento em bloco posterior
   const soMaio=marcarSessoesPagas(hist.slice(2),hist);
   assert.deepEqual(soMaio.map(x=>x.paga),[null,false]);
 });
+
+test('férias interrompem geração entre 18 e 31 de dezembro sem alterar o ciclo quinzenal',()=>{
+ const r={frequencia:'quinzenal',dia_semana:1,vigencia_inicio:'2026-12-14'};
+ assert.deepEqual(buildOccurrences(r,'2026-12'),['2026-12-14']);
+ assert.deepEqual(buildOccurrences(r,'2027-01'),['2027-01-11','2027-01-25']);
+});
+test('recorrências antiga e futura respeitam cada vigência',()=>{
+ const antiga={frequencia:'semanal',dia_semana:5,vigencia_inicio:'2026-12-01',vigencia_fim:'2026-12-31'};
+ const nova={frequencia:'quinzenal',dia_semana:4,vigencia_inicio:'2027-01-07'};
+ assert.deepEqual(buildOccurrences(antiga,'2026-12'),['2026-12-04','2026-12-11']);
+ assert.deepEqual(buildOccurrences(nova,'2026-12'),[]);
+ assert.deepEqual(buildOccurrences(antiga,'2027-01'),[]);
+ assert.deepEqual(buildOccurrences(nova,'2027-01'),['2027-01-07','2027-01-21']);
+});

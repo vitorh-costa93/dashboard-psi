@@ -262,3 +262,7 @@ A exclusão definitiva remove também `prontuarios`, `registros_clinicos` e `ana
 - Respostas cadastrais já aprovadas oferecem “Atualizar perfil”: ação administrativa explícita que reaplica os campos correspondentes e registra autor/data na resposta. RPC restrita ao servidor, com validação do status, destino e arquivamento; preserva o histórico e os marcadores da Anamnese. Migration `20261112193332_reapply_approved_registration.sql`.
 
 - Formulários externos validam CPF não vazio com 11 dígitos no navegador e na API antes de consumir o convite. Aprovação/reaplicação informa explicitamente CPF incompleto (HTTP 422), sem alterar o perfil; nunca aceitar identificador parcial para contornar a validação do banco.
+
+## Agenda — vigências futuras e recesso de dezembro (02/12/2026)
+- Regras encerradas com vigência no mês consultado participam da agenda e da geração daquele mês; a regra futura só gera ocorrências em sua vigência.
+- A geração automática não cria atendimentos entre 18 e 31 de dezembro; o ciclo quinzenal segue ancorado, inclusive após o recesso. Lançamentos manuais e histórico não são excluídos pela geração.

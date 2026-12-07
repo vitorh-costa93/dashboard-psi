@@ -48,3 +48,8 @@ Atualizado: 12/11/2026.
 - O painel principal alterna entre mapa da agenda e a tabela única de sessões restantes, preservando ordenação e cálculos.
 - Validação: 175 testes aprovados; alternância e layout verificados localmente em 1280 e 390 px com dados de exemplo.
 - Próximo passo: conferir deploy e alias de produção após o push.
+
+## Dashboard — alinhamento dos painéis (07/12/2026)
+- Seletores do histórico e da agenda com a mesma altura; gráfico de histórico ocupa a altura disponível do painel.
+- Validação: 175 testes aprovados; layout local em desktop e mobile e expansão do gráfico com painel vizinho preenchido.
+- Próximo passo: conferir deploy e alias após publicação.

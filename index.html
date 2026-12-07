@@ -172,11 +172,12 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
 .dsh-leg{display:flex;gap:12px;font-size:.7rem;color:var(--muted);flex-wrap:wrap;margin-bottom:6px;}
 .dsh-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
 .dsh-chart{position:relative;height:190px;}
+.hist-panel{display:flex;flex-direction:column;min-height:0}.hist-panel .dsh-chart{flex:1 1 190px;min-height:190px}
 .dsh-empty{font-size:.76rem;color:var(--muted);padding:8px 0;}
 .dsh-seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-family:'DM Sans',sans-serif;font-style:normal;}
 .dsh-seg button{padding:3px 10px;font:inherit;font-size:.7rem;color:var(--muted);background:#fff;border:0;cursor:pointer;}
 .dsh-seg button.on{background:var(--olive);color:#fff;}
-.agenda-saldo-toggle{margin-bottom:12px}.agenda-saldo-toggle button{min-height:36px}.agenda-saldo-panel .dsh-saldo-scroll{max-height:290px;overflow:auto}.agenda-saldo-panel [hidden]{display:none}
+.agenda-saldo-toggle{margin-bottom:8px}.agenda-saldo-panel .dsh-saldo-scroll{max-height:290px;overflow:auto}.agenda-saldo-panel [hidden]{display:none}
 .dsh-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
 .dsh-chip{font-size:.72rem;border:1px solid var(--border);background:var(--light);border-radius:8px;padding:5px 9px;color:var(--muted);}
 .dsh-chip b{color:var(--text);font-weight:700;}
@@ -845,7 +846,7 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
   </div>
 
   <div class="dsh-g dsh-g-main">
-    <section class="panel">
+    <section class="panel hist-panel">
       <h3>Histórico | ano atual × ano anterior
         <span class="dsh-seg" id="hist-seg">
           <button type="button" class="on" data-metrica="valor" onclick="setHistMetrica('valor')">Valor recebido</button>

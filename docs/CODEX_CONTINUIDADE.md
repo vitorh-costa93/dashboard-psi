@@ -53,3 +53,8 @@ Atualizado: 12/11/2026.
 - Seletores do histórico e da agenda com a mesma altura; gráfico de histórico ocupa a altura disponível do painel.
 - Validação: 175 testes aprovados; layout local em desktop e mobile e expansão do gráfico com painel vizinho preenchido.
 - Próximo passo: conferir deploy e alias após publicação.
+
+## Dashboard — altura dos painéis (07/12/2026)
+- Painéis principais mantêm altura consistente ao alternar mapa/saldos; tabela rola dentro da área disponível e mapa cabe no mobile.
+- Validação: 175 testes aprovados; alternância e rolagem conferidas localmente em 1440, 1024 e 390 px.
+- Próximo passo: verificar deploy e alias de produção.

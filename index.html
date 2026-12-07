@@ -142,6 +142,7 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
 .kpi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px;}
 .kpi-row-sec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;}
 .dsh-g-main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);}
+.dsh-g-main>.panel{height:390px;min-height:0}.agenda-saldo-panel{display:flex;flex-direction:column}.agenda-saldo-panel>div[id$="-panel"]:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}.agenda-saldo-panel .dsh-saldo-scroll{flex:1;min-height:0;overflow:auto}
 .dash-more-acc{margin-top:16px;}
 .dash-more-acc>summary{list-style:none;cursor:pointer;background:var(--card);border:1.5px dashed #cfc7b2;border-radius:22px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow);transition:border-color .15s,background .15s;}
 .dash-more-acc>summary::-webkit-details-marker{display:none;}
@@ -177,7 +178,7 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
 .dsh-seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-family:'DM Sans',sans-serif;font-style:normal;}
 .dsh-seg button{padding:3px 10px;font:inherit;font-size:.7rem;color:var(--muted);background:#fff;border:0;cursor:pointer;}
 .dsh-seg button.on{background:var(--olive);color:#fff;}
-.agenda-saldo-toggle{margin-bottom:8px}.agenda-saldo-panel .dsh-saldo-scroll{max-height:290px;overflow:auto}.agenda-saldo-panel [hidden]{display:none}
+.agenda-saldo-toggle{margin-bottom:8px;flex:none;align-self:flex-start}.agenda-saldo-panel [hidden]{display:none}
 .dsh-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
 .dsh-chip{font-size:.72rem;border:1px solid var(--border);background:var(--light);border-radius:8px;padding:5px 9px;color:var(--muted);}
 .dsh-chip b{color:var(--text);font-weight:700;}
@@ -264,6 +265,7 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
   .kpi-row,.dsh-g75,.dsh-g-main{grid-template-columns:minmax(0,1fr);}
 }
 @media(max-width:700px){
+  .dsh-g-main>.panel{height:450px}
   .dsh-g4x2{grid-template-columns:minmax(0,1fr);}
   .dsh-g4x2>.dsh-c2{grid-column:auto;}
   .dsh-seg{display:flex;width:100%;}

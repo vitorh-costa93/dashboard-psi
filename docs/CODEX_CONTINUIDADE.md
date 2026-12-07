@@ -43,3 +43,8 @@ Atualizado: 12/11/2026.
 - Geração e leitura consideram vigências encerradas que abrangem o mês; geração automática exclui 18 a 31 de dezembro sem deslocar o ciclo.
 - Testes da agenda e suíte npm test; deploy e alias devem ser conferidos após publicação.
 - Próximo passo: validar estimativa financeira e integração separadamente; valores de cobranças indefinidas precisam de confirmação.
+
+## Dashboard — mapa e saldos (07/12/2026)
+- O painel principal alterna entre mapa da agenda e a tabela única de sessões restantes, preservando ordenação e cálculos.
+- Validação: 175 testes aprovados; alternância e layout verificados localmente em 1280 e 390 px com dados de exemplo.
+- Próximo passo: conferir deploy e alias de produção após o push.

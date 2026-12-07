@@ -176,6 +176,7 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
 .dsh-seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-family:'DM Sans',sans-serif;font-style:normal;}
 .dsh-seg button{padding:3px 10px;font:inherit;font-size:.7rem;color:var(--muted);background:#fff;border:0;cursor:pointer;}
 .dsh-seg button.on{background:var(--olive);color:#fff;}
+.agenda-saldo-toggle{margin-bottom:12px}.agenda-saldo-toggle button{min-height:36px}.agenda-saldo-panel .dsh-saldo-scroll{max-height:290px;overflow:auto}.agenda-saldo-panel [hidden]{display:none}
 .dsh-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
 .dsh-chip{font-size:.72rem;border:1px solid var(--border);background:var(--light);border-radius:8px;padding:5px 9px;color:var(--muted);}
 .dsh-chip b{color:var(--text);font-weight:700;}
@@ -225,7 +226,7 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
 .dsh-pop h4 button{border:0;background:var(--light);border-radius:6px;width:40px;height:40px;font-size:1rem;cursor:pointer;color:var(--muted);flex:none;}
 .dsh-pop ul{list-style:none;columns:2;column-gap:14px;}.dsh-pop li{padding:3px 0;break-inside:avoid;overflow-wrap:anywhere;}
 /* Grade 4 × 2: Saldo ocupa a coluna 1 inteira; Mapa 2/3 + Origem na linha 1; três painéis na linha 2 */
-.dsh-g4x2{grid-template-columns:repeat(4,minmax(0,1fr));}
+.dsh-g4x2{grid-template-columns:repeat(3,minmax(0,1fr));}
 .dsh-g4x2>.dsh-r2{grid-row:span 2;}.dsh-g4x2>.dsh-c2{grid-column:span 2;}
 /* Comparecimento: pílula com borda, miolo translúcido e texto na cor da borda */
 .pill{display:inline-block;padding:2px 11px;border-radius:999px;border:1px solid currentColor;font-size:.74rem;font-weight:600;line-height:1.5;white-space:nowrap;}
@@ -857,10 +858,29 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
       <div class="dsh-chips" id="hist-chips"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel agenda-saldo-panel">
+      <div class="dsh-seg agenda-saldo-toggle" role="group" aria-label="Visualização da agenda e sessões">
+        <button type="button" id="agenda-view-mapa" class="on" aria-pressed="true" aria-controls="agenda-view-mapa-panel" onclick="alternarAgendaSaldo('mapa')">Mapa da agenda</button>
+        <button type="button" id="agenda-view-saldo" aria-pressed="false" aria-controls="agenda-view-saldo-panel" onclick="alternarAgendaSaldo('saldo')">Sessões restantes</button>
+      </div>
+      <div id="agenda-view-mapa-panel">
       <h3>Mapa da agenda <small>pacientes ativos · grade semanal</small></h3>
       <div class="dsh-leg"><span><i class="dsh-sw" style="background:#f6f2e8"></i>Livre</span><span><i class="dsh-sw" style="background:#e3ead8"></i>Ocupado</span><span><i class="dsh-sw" style="background:#dceaf4"></i>Quinzenal · vaga para revezar</span><span><i class="dsh-sw" style="background:repeating-linear-gradient(135deg,#b86a49 0 2px,#f3dccf 2px 4px)"></i>Wellz</span></div>
       <div class="dsh-hm" id="agenda-map"></div>
+      </div>
+      <div id="agenda-view-saldo-panel" hidden>
+        <h3>Sessões Restantes | Pacote</h3>
+        <div class="dsh-saldo-scroll">
+        <table class="saldo-table">
+          <thead><tr>
+            <td data-tabela="saldo" data-col="paciente" onclick="ordenarTabela('saldo','paciente');renderSaldoTable()" style="font-size:.7rem;color:var(--muted);padding-bottom:6px;">Paciente</td>
+            <td data-tabela="saldo" data-col="horario" onclick="ordenarTabela('saldo','horario');renderSaldoTable()" style="font-size:.7rem;color:var(--muted);padding-bottom:6px;">Horário</td>
+            <td data-tabela="saldo" data-col="saldo" onclick="ordenarTabela('saldo','saldo');renderSaldoTable()" style="font-size:.7rem;color:var(--muted);padding-bottom:6px;">Saldo</td>
+          </tr></thead>
+          <tbody id="tabela-saldo"></tbody>
+        </table>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -934,7 +954,7 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
     <summary>
       <div>
         <div class="dash-more-acc-title"><svg class="ui-icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg> Mais análises e gráficos</div>
-        <div class="dash-more-acc-sub">Ticket médio · Retenção 90 dias · Receita acumulada · Sessões Restantes (Pacote) · Origem da receita · Pacientes por perfil · Pacientes em atenção · Tempo de acompanhamento</div>
+        <div class="dash-more-acc-sub">Ticket médio · Retenção 90 dias · Receita acumulada · Origem da receita · Pacientes por perfil · Pacientes em atenção · Tempo de acompanhamento</div>
       </div>
       <span class="dash-more-acc-btn" aria-hidden="true"></span>
     </summary>
@@ -959,19 +979,6 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
     </div>
 
     <div class="dsh-g dsh-g4x2">
-      <section class="panel dsh-r2">
-        <h3>Sessões Restantes | Pacote</h3>
-        <div class="dsh-saldo-scroll">
-        <table class="saldo-table">
-          <thead><tr>
-            <td data-tabela="saldo" data-col="paciente" onclick="ordenarTabela('saldo','paciente');renderSaldoTable()" style="font-size:.7rem;color:var(--muted);padding-bottom:6px;">Paciente</td>
-            <td data-tabela="saldo" data-col="horario" onclick="ordenarTabela('saldo','horario');renderSaldoTable()" style="font-size:.7rem;color:var(--muted);padding-bottom:6px;">Horário</td>
-            <td data-tabela="saldo" data-col="saldo" onclick="ordenarTabela('saldo','saldo');renderSaldoTable()" style="font-size:.7rem;color:var(--muted);padding-bottom:6px;">Saldo</td>
-          </tr></thead>
-          <tbody id="tabela-saldo"></tbody>
-        </table>
-        </div>
-      </section>
 
       <section class="panel dsh-c2">
         <h3><span id="acum-titulo">Receita acumulada no mês</span><small>R$</small></h3>
@@ -3326,6 +3333,15 @@ function renderAcumulado(){
       }
     }
   });
+}
+
+function alternarAgendaSaldo(visao){
+  if(visao!=='mapa'&&visao!=='saldo')return;
+  for(const tipo of ['mapa','saldo']){
+    const selecionado=tipo===visao,botao=document.getElementById('agenda-view-'+tipo);
+    document.getElementById('agenda-view-'+tipo+'-panel').hidden=!selecionado;
+    botao.classList.toggle('on',selecionado);botao.setAttribute('aria-pressed',String(selecionado));
+  }
 }
 
 // ── Mapa da agenda: horas × Seg–Sex, horários ocupados com o nome do paciente ──

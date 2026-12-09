@@ -2420,11 +2420,13 @@ async function carregarHorariosAtivos(){
     const d=await buscarAgendaMes(anoMes(new Date()));
     if(!d)return;
     const ativos=new Set((d.patients||[]).filter(p=>p.nome!=='Wellz'&&(p.status_operacional||(p.ativo?'ativo':'inativo'))==='ativo').map(p=>p.id));
-    const slots=new Set((d.rules||[]).filter(x=>ativos.has(x.paciente_id)&&x.horario).map(x=>x.dia_semana+'|'+String(x.horario).slice(0,5)));
+    const hoje=agendaHoje();
+    const regrasVigentes=(d.rules||[]).filter(x=>ativos.has(x.paciente_id)&&x.horario&&x.vigencia_inicio<=hoje&&(!x.vigencia_fim||x.vigencia_fim>=hoje));
+    const slots=new Set(regrasVigentes.map(x=>x.dia_semana+'|'+String(x.horario).slice(0,5)));
     _horariosAtivosRegras=slots.size;
     // Grade semanal vigente (dia 1=seg..7=dom, hora cheia) usada no total/dia do Mapa da agenda.
     const nomePorId=new Map((d.patients||[]).map(p=>[p.id,p.nome]));
-    _regrasAgendaSlots=(d.rules||[]).filter(x=>ativos.has(x.paciente_id)&&x.horario).map(x=>({dia:Number(x.dia_semana),hora:Number(String(x.horario).slice(0,2)),nome:nomePorId.get(x.paciente_id)||'',paciente_id:x.paciente_id,frequencia:x.frequencia}));
+    _regrasAgendaSlots=regrasVigentes.map(x=>({dia:Number(x.dia_semana),hora:Number(String(x.horario).slice(0,2)),nome:nomePorId.get(x.paciente_id)||'',paciente_id:x.paciente_id,frequencia:x.frequencia}));
     renderMapaAgenda();
     const el=document.getElementById('kpi-pac'),m=el&&el.textContent.match(/^(\d+) \(/);
     if(m)el.textContent=m[1]+' ('+slots.size+' horas)';
@@ -6829,6 +6831,7 @@ async function gerarAgendaMes(){try{const r=await agendaApi({action:'generate_mo
 // Agora toda liquidação já dispara um refresh completo do Dashboard em segundo
 // plano (com popup de aviso), então ao trocar de aba já está tudo em dia.
 async function atualizarDashboardAposAgenda(){
+  _agendaMemo.clear();_horariosAtivosRegras=null;_regrasAgendaSlots=null;
   const ov=document.getElementById('dash-refresh-overlay');
   if(ov)ov.classList.add('open');
   try{await loadData();}finally{if(ov)ov.classList.remove('open');}

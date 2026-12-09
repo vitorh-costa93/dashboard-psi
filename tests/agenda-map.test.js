@@ -53,3 +53,18 @@ test('total conta sete horários mesmo com oito pacientes e deduplica Wellz',()=
   assert.match(result,/title="7 horários ocupados \/ limite de 7">7\/7/);
   assert.doesNotMatch(result,/>8\/7|>10\/7/);
 });
+
+test('mapa considera apenas recorrências vigentes na data, sem horário antigo ou futuro',async()=>{
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const begin=html.indexOf('async function carregarHorariosAtivos(){');
+  const end=html.indexOf('\nfunction processAndRender()',begin);
+  const rules=[
+    {paciente_id:'p',dia_semana:2,horario:'09:00',frequencia:'semanal',vigencia_inicio:'2026-09-18',vigencia_fim:'2026-12-06'},
+    {paciente_id:'p',dia_semana:2,horario:'15:00',frequencia:'semanal',vigencia_inicio:'2026-12-07',vigencia_fim:null},
+    {paciente_id:'q',dia_semana:4,horario:'16:00',frequencia:'quinzenal',vigencia_inicio:'2027-01-07',vigencia_fim:null}
+  ];
+  const ctx=vm.createContext({Date,Map,Set,console,anoMes:()=> '2026-12',agendaHoje:()=> '2026-12-09',buscarAgendaMes:async()=>({patients:[{id:'p',nome:'Ana',ativo:true},{id:'q',nome:'Bia',ativo:true}],rules}),renderMapaAgenda:()=>{},document:{getElementById:()=>null}});
+  vm.runInContext('let _horariosAtivosRegras=null,_horariosAtivosCarregando=false,_regrasAgendaSlots=null;'+html.slice(begin,end)+'\nthis.result=async()=>{await carregarHorariosAtivos();return {slots:_regrasAgendaSlots,total:_horariosAtivosRegras}}',ctx);
+  const result=await ctx.result();
+  assert.equal(result.total,1);assert.equal(result.slots.length,1);assert.equal(result.slots[0].hora,15);
+});

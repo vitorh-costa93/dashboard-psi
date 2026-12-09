@@ -58,3 +58,8 @@ Atualizado: 12/11/2026.
 - Painéis principais mantêm altura consistente ao alternar mapa/saldos; tabela rola dentro da área disponível e mapa cabe no mobile.
 - Validação: 175 testes aprovados; alternância e rolagem conferidas localmente em 1440, 1024 e 390 px.
 - Próximo passo: verificar deploy e alias de produção.
+
+## Mapa da agenda — recorrências vigentes (09/12/2026)
+- Mapa e contagem de horários usam apenas a vigência da data atual; cache local da agenda é limpo ao atualizar o dashboard após edição.
+- Validação: npm.cmd test, 176 testes aprovados, incluindo mudança de horário no mesmo mês e recorrência futura.
+- Próximo passo: verificar deploy e alias.

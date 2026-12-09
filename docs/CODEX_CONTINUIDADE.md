@@ -63,3 +63,8 @@ Atualizado: 12/11/2026.
 - Mapa e contagem de horários usam apenas a vigência da data atual; cache local da agenda é limpo ao atualizar o dashboard após edição.
 - Validação: npm.cmd test, 176 testes aprovados, incluindo mudança de horário no mesmo mês e recorrência futura.
 - Próximo passo: verificar deploy e alias.
+
+## Mapa da agenda — acesso a perfis (09/12/2026)
+- Horários ocupados abrem o cadastro por ID; compartilhados permitem navegação com confirmação para descartar edição. Vaga quinzenal continua disponível no perfil.
+- Validação: 177 testes aprovados; teste específico cobre navegação, cancelamento e vaga.
+- Próximo passo: verificar deploy e alias.

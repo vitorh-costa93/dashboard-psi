@@ -89,7 +89,7 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
 .kpi-tooltip strong{display:block;color:#4e553e;margin-bottom:3px}
 .alert-lista li.alert-link{cursor:pointer;border-radius:6px;padding:3px 6px;margin:0 -6px;transition:background .15s}
 .alert-lista li.alert-link:hover{background:#f2efe6}
-#agenda-map .hc.hn,#agenda-map .hc.hq{cursor:pointer}
+#agenda-map .hc.hn,#agenda-map .hc.ho{cursor:pointer}
 #agenda-map .hc.hn:hover{background:#ebe5d5}
 .dsess-checks{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.78rem;color:var(--muted)}
 .dsess-checks label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;font-weight:500}
@@ -223,7 +223,7 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
 .dsh-fill{display:flex;flex-direction:column;position:relative;}
 .dsh-fill>.dsh-body{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px;position:relative;}
 .dsh-pop{position:absolute;left:0;right:0;bottom:0;max-height:100%;overflow:auto;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.16);padding:10px 12px;z-index:5;font-size:.78rem;}
-.dsh-pop[hidden]{display:none;}
+.dsh-pop[hidden],#perfil-mapa-nav[hidden],#perfil-mapa-vaga[hidden]{display:none!important;}
 .dsh-pop h4{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;margin-bottom:6px;}
 .dsh-pop h4 button{border:0;background:var(--light);border-radius:6px;width:40px;height:40px;font-size:1rem;cursor:pointer;color:var(--muted);flex:none;}
 .dsh-pop ul{list-style:none;columns:2;column-gap:14px;}.dsh-pop li{padding:3px 0;break-inside:avoid;overflow-wrap:anywhere;}
@@ -1054,6 +1054,12 @@ button:focus-visible,.btn-primary:focus-visible,.btn-secondary:focus-visible,.bt
 <div class="modal-overlay" id="perfil-paciente-overlay" onclick="if(event.target===this)fecharPerfilPaciente()">
   <div class="modal" style="max-width:640px;max-height:88vh;overflow:auto">
     <h3>Editar cadastro</h3>
+    <div id="perfil-mapa-nav" hidden style="display:flex;align-items:center;gap:8px;margin:0 0 14px" aria-label="Pacientes neste horário">
+      <button type="button" class="btn-secondary" id="perfil-mapa-anterior" onclick="navegarPerfilMapa(-1)">← Anterior</button>
+      <span id="perfil-mapa-posicao" aria-live="polite"></span>
+      <button type="button" class="btn-secondary" id="perfil-mapa-proximo" onclick="navegarPerfilMapa(1)">Próximo →</button>
+    </div>
+    <div id="perfil-mapa-vaga" hidden style="margin:0 0 14px"><button type="button" class="btn-secondary" onclick="cadastrarVagaMapa()">Cadastrar paciente na semana alternada</button></div>
     <input type="hidden" id="perfil-paciente-id">
 
     <h4 style="font:600 .86rem 'Playfair Display',serif;color:#4e553e;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:10px">Dados do paciente</h4>
@@ -2816,6 +2822,32 @@ async function abrirPerfilPacientePorNome(nome){
   if(!p)return toast('Paciente não encontrado na Agenda.');
   abrirPerfilPaciente(p.id);
 }
+let _perfilMapa=null;
+async function abrirPerfilDoMapa(dow,hora){
+  const regras=(_regrasAgendaSlots||[]).filter(x=>x.dia===dow&&x.hora===hora&&x.paciente_id);
+  const ids=[...new Set(regras.map(x=>x.paciente_id))];
+  if(!ids.length)return toast('Não foi possível identificar o paciente neste horário.');
+  const dados=await buscarAgendaMes(anoMes(new Date()));
+  if(!dados)return toast('Não foi possível carregar os pacientes.');
+  _agendaState=dados;
+  _perfilMapa={ids,indice:0,dow,hora,vaga:regras.length===1&&regras[0].frequencia==='quinzenal'};
+  await abrirPerfilPaciente(ids[0],true);
+}
+async function navegarPerfilMapa(delta){
+  if(!_perfilMapa)return;
+  const indice=_perfilMapa.indice+delta;if(indice<0||indice>=_perfilMapa.ids.length)return;
+  if(!await appConfirm('Trocar de paciente? Alterações ainda não salvas neste perfil serão descartadas.','Trocar paciente'))return;
+  _perfilMapa.indice=indice;await abrirPerfilPaciente(_perfilMapa.ids[indice],true);
+}
+function cadastrarVagaMapa(){
+  if(!_perfilMapa)return;const {dow,hora}=_perfilMapa;
+  fecharPerfilPaciente();abrirNovoPacienteNoHorario(dow,hora,true);
+}
+function atualizarNavegacaoPerfilMapa(){
+  const nav=document.getElementById('perfil-mapa-nav'),vaga=document.getElementById('perfil-mapa-vaga');
+  const contexto=_perfilMapa;nav.hidden=!contexto||contexto.ids.length<2;vaga.hidden=!contexto||!contexto.vaga;
+  if(!nav.hidden){document.getElementById('perfil-mapa-posicao').textContent=(contexto.indice+1)+' de '+contexto.ids.length;document.getElementById('perfil-mapa-anterior').disabled=contexto.indice===0;document.getElementById('perfil-mapa-proximo').disabled=contexto.indice===contexto.ids.length-1;}
+}
 async function abrirNovoPacienteNoHorario(dow,hora,isQuinzenal=false){
   if(!_agendaState)await carregarAgenda();
   abrirCadastroPaciente();
@@ -3385,8 +3417,8 @@ function renderMapaAgenda(){
       const regras=(_regrasAgendaSlots||[]).filter(x=>x.dia===dow&&x.hora===h);
       // Só a recorrência confirma a frequência; não inferir quinzenalidade de faltas no histórico.
       const vagaQuinzenal=regras.length===1&&regras[0].frequencia==='quinzenal';
-      const detalhe=vagaQuinzenal?' · Quinzenal: vaga para revezar na semana alternada (clique para cadastrar)':'';
-      const clickAttr=vagaQuinzenal?` onclick="abrirNovoPacienteNoHorario(${dow},${h},true)"`:'';
+      const detalhe=vagaQuinzenal?' · Quinzenal: vaga para revezar na semana alternada':'';
+      const clickAttr=regras.some(x=>x.paciente_id)?` role="button" tabindex="0" onclick="abrirPerfilDoMapa(${dow},${h})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirPerfilDoMapa(${dow},${h})}"`:'';
       html+=`<div class="hc ho${vagaQuinzenal?' hq':''}"${clickAttr} title="${nome} ${h}h · ${escHtml(nomes)}${detalhe}"><span>${escHtml(nomes)}${vagaQuinzenal?' · 15d + vaga':''}</span></div>`;
     });
   }
@@ -6718,7 +6750,8 @@ function renderAgenda(){if(!_agendaState)return;const pf=document.getElementById
 // valor/dia/horario fecha o periodo atual na vigencia escolhida e abre um novo --
 // mesma logica que save_recurrence ja fazia, so que agora com uma data escolhivel
 // em vez de sempre hoje) e atalhos para prontuarios/documentos ja filtrados.
-async function abrirPerfilPaciente(id){
+async function abrirPerfilPaciente(id,doMapa=false){
+  if(!doMapa)_perfilMapa=null;atualizarNavegacaoPerfilMapa();
   const p=_agendaState.patients.find(x=>x.id===id);if(!p)return;
   const r=agendaRule(id);
   document.getElementById('perfil-paciente-id').value=id;
@@ -6752,13 +6785,13 @@ async function abrirPerfilPaciente(id){
   document.getElementById('perfil-paciente-overlay').classList.add('open');
   try{
     const historico=await agendaApi({action:'patient_history',paciente_id:id});
-    renderHistoricoPaciente(historico);
-  }catch(e){document.getElementById('perfil-historico').innerHTML=agendaEscape(e.message);}
+    if(document.getElementById('perfil-paciente-id').value===id)renderHistoricoPaciente(historico);
+  }catch(e){if(document.getElementById('perfil-paciente-id').value===id)document.getElementById('perfil-historico').innerHTML=agendaEscape(e.message);}
 }
 // Mudar a próxima sessão reancora a regra: vigência = a data escolhida e o dia
 // da semana = o dia dessa data; as demais datas seguem a periodicidade.
 function perfilProximaMudou(){const v=document.getElementById('perfil-proxima').value;if(!v)return;document.getElementById('perfil-vigencia').value=v;document.getElementById('perfil-dia').value=new Date(v+'T12:00:00Z').getUTCDay()||7;}
-function fecharPerfilPaciente(){document.getElementById('perfil-paciente-overlay').classList.remove('open');}
+function fecharPerfilPaciente(){document.getElementById('perfil-paciente-overlay').classList.remove('open');_perfilMapa=null;atualizarNavegacaoPerfilMapa();}
 async function transferirSessoesPerfil(){const origem_id=document.getElementById('perfil-paciente-id').value,destino_id=document.getElementById('perfil-transfer-destino').value,quantidade=Number(document.getElementById('perfil-transfer-quantidade').value||0);if(!destino_id||!quantidade)return toast('Selecione o paciente e a quantidade.');try{await agendaApi({action:'transfer_sessions',origem_id,destino_id,quantidade});toast('Sessão(ões) compartilhada(s).');fecharPerfilPaciente();await carregarAgenda();await atualizarDashboardAposAgenda();}catch(e){toast(e.message,5000)}}
 function perfilStatusFields(){document.getElementById('perfil-pausa-wrap').style.display=document.getElementById('perfil-status').value==='pausado'?'block':'none';}
 function renderHistoricoPaciente(rows){

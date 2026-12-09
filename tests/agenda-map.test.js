@@ -68,3 +68,17 @@ test('mapa considera apenas recorrências vigentes na data, sem horário antigo 
   const result=await ctx.result();
   assert.equal(result.total,1);assert.equal(result.slots.length,1);assert.equal(result.slots[0].hora,15);
 });
+
+test('perfil do mapa navega entre pacientes por ID e conserva acesso à vaga',async()=>{
+  const begin=html.indexOf('let _perfilMapa=null;');
+  const end=html.indexOf('async function abrirNovoPacienteNoHorario',begin);
+  const opened=[];let confirmed=true;
+  const elements={};for(const id of ['perfil-mapa-nav','perfil-mapa-vaga','perfil-mapa-posicao','perfil-mapa-anterior','perfil-mapa-proximo'])elements[id]={hidden:false,disabled:false,textContent:''};
+  const rules=[{dia:3,hora:13,paciente_id:'id-a',frequencia:'quinzenal'},{dia:3,hora:13,paciente_id:'id-b',frequencia:'quinzenal'},{dia:2,hora:9,paciente_id:'id-c',frequencia:'quinzenal'}];
+  const ctx=vm.createContext({Date,Set,_regrasAgendaSlots:rules,_agendaState:null,anoMes:()=> '2026-12',buscarAgendaMes:async()=>({patients:[]}),abrirPerfilPaciente:async id=>opened.push(id),appConfirm:async()=>confirmed,toast:()=>{},document:{getElementById:id=>elements[id]},fecharPerfilPaciente:()=>{},abrirNovoPacienteNoHorario:()=>{}});
+  vm.runInContext(html.slice(begin,end)+'\nthis.estado=()=>_perfilMapa;',ctx);
+  await ctx.abrirPerfilDoMapa(3,13);assert.equal(opened[0],'id-a');
+  confirmed=false;await ctx.navegarPerfilMapa(1);assert.equal(opened.length,1);
+  confirmed=true;await ctx.navegarPerfilMapa(1);assert.equal(opened[1],'id-b');
+  await ctx.abrirPerfilDoMapa(2,9);ctx.atualizarNavegacaoPerfilMapa();assert.equal(elements['perfil-mapa-vaga'].hidden,false);assert.equal(elements['perfil-mapa-nav'].hidden,true);
+});

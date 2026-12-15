@@ -40,8 +40,8 @@ Atualizado: 12/11/2026.
 - Próximo passo: acompanhar o uso em produção; planos de React e Google Calendar são assuntos separados.
 
 ## Agenda — vigências e recesso (02/12/2026)
-- Geração e leitura consideram vigências encerradas que abrangem o mês; geração automática exclui 18 a 31 de dezembro sem deslocar o ciclo.
-- Testes da agenda e suíte npm test; deploy e alias devem ser conferidos após publicação.
+- Geração e leitura consideram vigências encerradas que abrangem o mês. Em 15/12/2026, ajuste em `lib/agenda.js` para recesso de 19/12/2026 a 03/01/2027, com atendimento em 18/12 e retorno em 04/01. Testes de limites e ciclo quinzenal em `tests/agenda.test.js`.
+- Validação em 15/12: 178 testes passaram. Na base, cinco horários agendados e sem sessão vinculada em cada uma das datas de atendimento e nenhum agendado no recesso.
 - Próximo passo: validar estimativa financeira e integração separadamente; valores de cobranças indefinidas precisam de confirmação.
 
 ## Dashboard — mapa e saldos (07/12/2026)

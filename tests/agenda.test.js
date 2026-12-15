@@ -39,7 +39,17 @@ test('marcarSessoesPagas cobre sessão anterior com pagamento em bloco posterior
   assert.deepEqual(soMaio.map(x=>x.paga),[null,false]);
 });
 
-test('férias interrompem geração entre 18 e 31 de dezembro sem alterar o ciclo quinzenal',()=>{
+test('recesso de 19/12/2026 a 03/01/2027 mantém a sexta anterior e a segunda de retorno',()=>{
+ const semana={frequencia:'semanal',vigencia_inicio:'2026-12-18'};
+ for(let dia_semana=1;dia_semana<=7;dia_semana++){
+  const regra={...semana,dia_semana};
+  const datas=[...buildOccurrences(regra,'2026-12'),...buildOccurrences(regra,'2027-01')];
+  assert.deepEqual(datas.filter(d=>d<='2027-01-04'),dia_semana===5?['2026-12-18']:dia_semana===1?['2027-01-04']:[]);
+ }
+ assert.equal(buildOccurrences({...semana,dia_semana:5},'2027-01')[0],'2027-01-08');
+ assert.deepEqual(buildOccurrences({...semana,dia_semana:6},'2027-12'),['2027-12-04','2027-12-11']);
+});
+test('recesso preserva a âncora quinzenal',()=>{
  const r={frequencia:'quinzenal',dia_semana:1,vigencia_inicio:'2026-12-14'};
  assert.deepEqual(buildOccurrences(r,'2026-12'),['2026-12-14']);
  assert.deepEqual(buildOccurrences(r,'2027-01'),['2027-01-11','2027-01-25']);
@@ -47,7 +57,7 @@ test('férias interrompem geração entre 18 e 31 de dezembro sem alterar o cicl
 test('recorrências antiga e futura respeitam cada vigência',()=>{
  const antiga={frequencia:'semanal',dia_semana:5,vigencia_inicio:'2026-12-01',vigencia_fim:'2026-12-31'};
  const nova={frequencia:'quinzenal',dia_semana:4,vigencia_inicio:'2027-01-07'};
- assert.deepEqual(buildOccurrences(antiga,'2026-12'),['2026-12-04','2026-12-11']);
+ assert.deepEqual(buildOccurrences(antiga,'2026-12'),['2026-12-04','2026-12-11','2026-12-18']);
  assert.deepEqual(buildOccurrences(nova,'2026-12'),[]);
  assert.deepEqual(buildOccurrences(antiga,'2027-01'),[]);
  assert.deepEqual(buildOccurrences(nova,'2027-01'),['2027-01-07','2027-01-21']);

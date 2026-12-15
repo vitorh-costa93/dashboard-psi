@@ -265,4 +265,4 @@ A exclusão definitiva remove também `prontuarios`, `registros_clinicos` e `ana
 
 ## Agenda — vigências futuras e recesso de dezembro (02/12/2026)
 - Regras encerradas com vigência no mês consultado participam da agenda e da geração daquele mês; a regra futura só gera ocorrências em sua vigência.
-- A geração automática não cria atendimentos entre 18 e 31 de dezembro; o ciclo quinzenal segue ancorado, inclusive após o recesso. Lançamentos manuais e histórico não são excluídos pela geração.
+- A geração automática pausa de 19/12/2026 a 03/01/2027, inclusive. Para as demais viradas, vale a regra de 18 a 31 de dezembro. O ciclo quinzenal segue ancorado. A geração preserva lançamentos manuais e histórico.

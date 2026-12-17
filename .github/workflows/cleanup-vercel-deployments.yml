@@ -14,20 +14,26 @@ on:
   # rodada diaria (que continua cobrindo deploys feitos pelo CLI).
   deployment_status:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: cleanup-vercel
+  group: cleanup-vercel-${{ github.event_name == 'deployment_status' && 'aliases' || 'retention' }}
   cancel-in-progress: false
 
 jobs:
   cleanup:
     if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && contains(github.event.deployment_status.environment, 'Production'))
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - run: node scripts/cleanup-vercel-deployments.mjs
+          node-version: '24'
+      - name: Atualizar endereço dos formulários e aplicar retenção só na rotina diária ou manual
+        run: node scripts/cleanup-vercel-deployments.mjs
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_MAINTENANCE: ${{ github.event_name == 'deployment_status' && 'aliases' || 'retention' }}
           DEPLOYMENTS_TO_KEEP: '4'

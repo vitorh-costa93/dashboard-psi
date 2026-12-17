@@ -10,7 +10,7 @@
 // Antes da limpeza, também reaponta os aliases manuais (ver ALIASES_MANUAIS)
 // para o deploy de produção atual.
 //
-// Rodado todo dia e depois de cada deploy de produção, via
+// Retenção diária ou manual. Após deploy de produção, apenas atualiza o alias via
 // .github/workflows/cleanup-vercel-deployments.yml.
 // Precisa de VERCEL_TOKEN com permissao sobre o projeto (guardado como
 // secret do GitHub, nunca no repo).
@@ -70,9 +70,20 @@ async function listarDeployments(projectId) {
 // Esse alias específico é manual e pode apontar para um deploy que não é o
 // mais recente -- apagá-lo derrubaria os links (DEPLOYMENT_NOT_FOUND).
 async function deploymentsComDominioReal() {
-  const data = await vercelFetch('/v4/aliases?limit=100');
+  const aliases = [];
+  const seen = new Set();
+  let until;
+  do {
+    const params = new URLSearchParams({ limit: '100' });
+    if (until) params.set('until', String(until));
+    const data = await vercelFetch(`/v4/aliases?${params}`);
+    aliases.push(...data.aliases);
+    until = data.pagination?.next;
+    if (until && seen.has(until)) throw new Error('Paginação de aliases interrompida.');
+    seen.add(until);
+  } while (until);
   const protegido = (a) => !/-git-/.test(a.alias) || /-git-main-/.test(a.alias);
-  return new Set(data.aliases.filter((a) => a.deployment?.id && protegido(a)).map((a) => a.deployment.id));
+  return new Set(aliases.filter((a) => protegido(a)).map(a => a.deployment?.id || a.deploymentId));
 }
 
 async function reapontarAliasesManuais(projetos) {
@@ -91,19 +102,23 @@ async function main() {
   // Reaponta antes de calcular o que proteger, para a proteção valer para o
   // deploy novo e o antigo poder ser limpo normalmente.
   await reapontarAliasesManuais(projetos);
+  // Um deploy só precisa reapontar os formulários. Nunca apagar em modo desconhecido.
+  if (process.exitCode || process.env.VERCEL_MAINTENANCE === 'aliases') return;
+  if (process.env.VERCEL_MAINTENANCE !== 'retention' || !Number.isSafeInteger(MANTER) || MANTER < 4) {
+    throw new Error('Retenção não autorizada ou inválida.');
+  }
   const comDominio = await deploymentsComDominioReal();
   let falhas = 0;
   for (const projeto of projetos) {
+    if (!projeto.producaoId) continue;
     const todos = await listarDeployments(projeto.id);
     todos.sort((a, b) => b.created - a.created);
-    const manter = new Set();
-    if (projeto.producaoId) manter.add(projeto.producaoId);
+    if (!todos.some(d => d.uid === projeto.producaoId)) continue;
+    const manter = new Set(todos.slice(0, MANTER).map(d => d.uid));
+    manter.add(projeto.producaoId);
     for (const d of todos) if (comDominio.has(d.uid)) manter.add(d.uid);
-    for (const d of todos) {
-      if (manter.size >= MANTER) break;
-      manter.add(d.uid);
-    }
-    const apagar = todos.filter((d) => !manter.has(d.uid));
+    const finais = new Set(['READY', 'ERROR', 'CANCELED']);
+    const apagar = todos.filter(d => !manter.has(d.uid) && finais.has(d.readyState ?? d.state));
     console.log(`${projeto.name}: total ${todos.length} | mantendo ${manter.size} | apagando ${apagar.length}`);
     for (const d of apagar) {
       try {
